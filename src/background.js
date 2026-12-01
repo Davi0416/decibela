@@ -1,33 +1,67 @@
 // Get platform specific interface object.
 let platform = typeof browser !== 'undefined' ? browser : chrome;
 
-// Show the volume the page applied on the icon of its tab, nothing for the default of 100.
-platform.runtime.onMessage.addListener(function(request, sender) {
-	if (!sender.tab) {
+// Volume changes per domain that have not been stored yet.
+const pending = {};
+
+function getVolume(domain, callback) {
+	if (pending[domain]) {
+		callback(pending[domain].volume);
 		return;
 	}
-	let volume = Number(request.volume);
-	platform.action.setBadgeText({ tabId: sender.tab.id, text: volume === 100 ? '' : String(volume) });
+	platform.storage.sync.get(domain, function(items) {
+		callback(Number(items[domain] || 100));
+	});
+}
+
+// Apply the volume to the tab right away, but only store it once changes settle, since storage.sync allows few writes per minute.
+function setVolume(domain, tabId, volume) {
+	platform.tabs.sendMessage(tabId, { volume: volume }).catch(function() {});
+
+	if (pending[domain]) {
+		clearTimeout(pending[domain].timer);
+	}
+	pending[domain] = {
+		volume: volume,
+		timer: setTimeout(function() {
+			delete pending[domain];
+			// The default of 100 does not need to be remembered.
+			if (volume === 100) {
+				platform.storage.sync.remove(domain);
+				return;
+			}
+			let items = {};
+			items[domain] = String(volume);
+			platform.storage.sync.set(items);
+		}, 500),
+	};
+}
+
+platform.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+	// Show the volume the page applied on the icon of its tab, nothing for the default of 100.
+	if (request.type === 'badge' && sender.tab) {
+		let volume = Number(request.volume);
+		platform.action.setBadgeText({ tabId: sender.tab.id, text: volume === 100 ? '' : String(volume) });
+	}
+	else if (request.type === 'get') {
+		getVolume(request.domain, sendResponse);
+		return true;
+	}
+	else if (request.type === 'set') {
+		setVolume(request.domain, request.tabId, request.volume);
+	}
 });
 
 // Keyboard shortcuts change the volume of the current site in steps of 5.
 platform.commands.onCommand.addListener(function(command, tab) {
-	if (!tab || !tab.url) {
+	if (!tab || !/^https?:/i.test(tab.url || '')) {
 		return;
 	}
-	// Get domain, same as the popup.
-	let match = tab.url.match(/^(?:https?:\/\/)?(?:[^@\n]+@)?(?:www\.)?([^:\/\n]+)/im);
-	if (!match) {
-		return;
-	}
-	let domain = match[1];
+	// Get domain, same as the content script.
+	let domain = new URL(tab.url).hostname.replace(/^www\./i, '');
 
-	platform.storage.sync.get(domain, function(items) {
-		let volume = Number(items[domain] || 100) + (command === 'volume-up' ? 5 : -5);
-		volume = Math.min(200, Math.max(0, volume));
-		// Store value level, the content script applies it to the page.
-		let update = {};
-		update[domain] = String(volume);
-		platform.storage.sync.set(update);
+	getVolume(domain, function(volume) {
+		volume += command === 'volume-up' ? 5 : -5;
+		setVolume(domain, tab.id, Math.min(200, Math.max(0, volume)));
 	});
 });

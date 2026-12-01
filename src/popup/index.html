@@ -1,13 +1,44 @@
-<html lang="en-gb" dir="ltr">
+<!doctype html>
+<html lang="pt-br" dir="ltr">
 	<head>
+		<meta charset="utf-8">
 		<link rel="stylesheet" href="./style.css">
 	</head>
 	<body>
-		<form id="interface">
-			<input type="number" min="0" max="200" step="1">
-			<input type="range" min="0" max="200" step="1">
-		</form>
-		<button id="stop">X</button>
+		<header>
+			<img id="favicon" alt="" hidden>
+			<span id="domain"></span>
+			<button id="reset" class="icon-button" type="button" title="Restaurar para 100%">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+			</button>
+		</header>
+
+		<div class="level">
+			<svg id="speaker" viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M3 9v6h4l5 5V4L7 9H3z"/>
+				<path class="wave-1" d="M16.5 12A4.5 4.5 0 0 0 14 7.97v8.05A4.48 4.48 0 0 0 16.5 12z"/>
+				<path class="wave-2" d="M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+				<path class="cross" d="M16 9l6 6m0-6l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+			</svg>
+			<span class="value">
+				<input id="number" type="number" min="0" max="200" step="1" aria-label="Volume">
+				<span class="unit">%</span>
+			</span>
+			<span id="status"></span>
+		</div>
+
+		<input id="range" type="range" min="0" max="200" step="1" aria-label="Volume">
+		<div class="scale"><span>0</span><span>100</span><span>200</span></div>
+
+		<div class="presets">
+			<button type="button" data-volume="0">Mudo</button>
+			<button type="button" data-volume="50">50</button>
+			<button type="button" data-volume="100">100</button>
+			<button type="button" data-volume="150">150</button>
+			<button type="button" data-volume="200">200</button>
+		</div>
+
+		<footer>Role o mouse aqui ou use <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></footer>
 		<script src="./script.js"></script>
 	</body>
 </html>

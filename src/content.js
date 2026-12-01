@@ -69,7 +69,7 @@ function setVolume(volume) {
 	applyAll();
 	// Let the background show the volume on the icon of this tab.
 	if (window === window.top) {
-		platform.runtime.sendMessage({ volume: volume === undefined ? 100 : volume });
+		platform.runtime.sendMessage({ type: 'badge', volume: volume === undefined ? 100 : volume });
 	}
 }
 
@@ -87,7 +87,14 @@ function resume() {
 window.addEventListener('pointerdown', resume, true);
 window.addEventListener('keydown', resume, true);
 
-// Load the stored volume and follow changes made in the popup.
+// Changes from the popup and shortcuts arrive right away, before they are stored.
+platform.runtime.onMessage.addListener(function(request) {
+	if (request.volume !== undefined) {
+		setVolume(request.volume);
+	}
+});
+
+// Load the stored volume and follow changes stored for this site, also from other tabs.
 platform.storage.sync.get(domain, function(items) {
 	setVolume(items[domain]);
 });

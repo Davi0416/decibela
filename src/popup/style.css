@@ -1,106 +1,275 @@
-body {
-	--white: #fff;
-	--grey-lighter: #f1f3f4;
-	--grey-light: #dee1e6;
-	--grey: #babcbe;
-	--grey-dark: #80868b;
-	--grey-darker: #5f6368;
-	--black: #202124;
-	
-	display: inline-block;
-	width: 288px;
+:root {
+	color-scheme: light dark;
+
+	--background: #fff;
+	--surface: #f1f3f4;
+	--border: #dadce0;
+	--text: #202124;
+	--muted: #5f6368;
+	--track: #e3e5e8;
+	--accent: #1a73e8;
+	--boost: #e8710a;
+
+	--fill-color: var(--accent);
 }
-body > * {
-	margin: 0 auto;
-	
-	color: var(--grey-dark);
+@media (prefers-color-scheme: dark) {
+	:root {
+		--background: #292a2d;
+		--surface: #35363a;
+		--border: #5f6368;
+		--text: #e8eaed;
+		--muted: #9aa0a6;
+		--track: #4a4c50;
+		--accent: #8ab4f8;
+		--boost: #fcad70;
+	}
+}
+:root[data-level="boost"] {
+	--fill-color: var(--boost);
 }
 
-form {
-	display: inline-block;
-	height: auto;
-	width: 256px;
-	
+body {
+	display: grid;
+	gap: 12px;
+	width: 268px;
+	padding: 14px 16px 12px;
+	margin: 0;
+
+	background: var(--background);
+	color: var(--text);
+
+	font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Site. */
+header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+#favicon {
+	flex: none;
+	width: 16px;
+	height: 16px;
+}
+#domain {
+	flex: 1;
+	overflow: hidden;
+
+	font-weight: 600;
+	text-overflow: ellipsis;
 	white-space: nowrap;
 }
-form > * {
-	display: inline-block;
-	height: 24px;
+.icon-button {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 28px;
+	height: 28px;
 	padding: 0;
-	margin: 0;
-	vertical-align: middle;
-	
-	color: var(--grey-dark);
-}
-
-form > input[type=number] {
-	width: 48px;
-	text-align: right;
-	
-	font-weight: bold;
-	
-	border: solid 1px var(--grey-light);
-	border-radius: 8px;
-}
-form > input[type=number]:focus {
-	border: solid 1px transparent;
-}
-
-form > input[type=range] {
-	height: 8px;
-	width: 200px;
-	margin: 0 4px 0 4px;
-	
-	-webkit-appearance: none;
-	
-	background-color: var(--grey-lighter);
-	border-radius: 4px;
-	
-	transition: all 0.1s ease-in-out;
-}
-form > input[type=range]:focus {
-	outline: 0;
-}
-form > input[type=range]:hover {
-	background-color: var(--grey-light);
-}
-form input[type=range]::-webkit-slider-thumb {
-	height: 16px;
-	width: 16px;
-	z-index: 2000;
-	
-	-webkit-appearance: none;
-	
-	background-color: var(--grey-dark);
-	border-radius: 8px;
-	
-	transition: all 0.1s ease-in-out;
-}
-form input[type=range]::-webkit-slider-thumb:hover {
-	background-color: var(--grey-darker);
-}
-
-button {
-	display: inline-block;
-	height: 24px;
-	width: 24px;
-	padding: 0;
-	margin-left: 4px;
 	border: 0;
-	vertical-align: middle;
-	
+
+	background: transparent;
+	border-radius: 50%;
+	color: var(--muted);
+
+	cursor: pointer;
+}
+.icon-button:hover {
+	background: var(--surface);
+	color: var(--text);
+}
+.icon-button svg {
+	width: 18px;
+	height: 18px;
+	fill: currentColor;
+}
+
+/* Level. */
+.level {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.value {
+	display: flex;
+	align-items: baseline;
+	gap: 2px;
+}
+#speaker {
+	flex: none;
+	width: 28px;
+	height: 28px;
+
+	fill: var(--fill-color);
+	color: var(--fill-color);
+}
+#speaker .cross,
+[data-level="mute"] #speaker .wave-1,
+[data-level="mute"] #speaker .wave-2,
+[data-level="low"] #speaker .wave-2 {
+	display: none;
+}
+[data-level="mute"] #speaker .cross {
+	display: inline;
+}
+#number {
+	field-sizing: content;
+	min-width: 1ch;
+	padding: 0;
+	border: 0;
+
+	background: transparent;
+	color: var(--text);
+
+	font-family: inherit;
+	font-size: 32px;
+	font-weight: 600;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+#number::-webkit-inner-spin-button {
 	-webkit-appearance: none;
-	
-	background-color: transparent;
-	border-radius: 12px;
-	
-	font-weight: bold;
-	
-	transition: all 0.2s ease-in-out;
 }
-button:hover {
-	background-color: var(--grey-lighter);
+#number:focus-visible {
+	border-radius: 6px;
+	outline: 2px solid var(--fill-color);
+	outline-offset: 2px;
 }
-button:focus {
+.unit {
+	color: var(--muted);
+
+	font-size: 18px;
+}
+#status {
+	margin-left: auto;
+
+	color: var(--muted);
+
+	font-size: 12px;
+}
+[data-level="boost"] #status {
+	color: var(--boost);
+}
+
+/* Slider, the fill follows the thumb center. */
+#range {
+	--fill: calc(8px + (100% - 16px) * var(--position, 0.5));
+
+	width: 100%;
+	height: 20px;
+	margin: 0;
+
+	-webkit-appearance: none;
+	appearance: none;
+	background: transparent;
+
+	cursor: pointer;
+}
+#range::-webkit-slider-runnable-track {
+	height: 6px;
+
+	background: linear-gradient(to right, var(--fill-color) var(--fill), var(--track) var(--fill));
+	border-radius: 3px;
+}
+#range::-webkit-slider-thumb {
+	width: 16px;
+	height: 16px;
+	margin-top: -5px;
+
+	-webkit-appearance: none;
+	background: var(--fill-color);
+	border-radius: 50%;
+	box-shadow: 0 0 0 0 transparent;
+
+	transition: box-shadow 0.15s;
+}
+#range:hover::-webkit-slider-thumb,
+#range:focus-visible::-webkit-slider-thumb {
+	box-shadow: 0 0 0 6px color-mix(in srgb, var(--fill-color) 22%, transparent);
+}
+#range:focus {
 	outline: 0;
+}
+.scale {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	margin-top: -10px;
+	padding: 0 3px;
+
+	color: var(--muted);
+
+	font-size: 11px;
+}
+.scale :last-child {
+	text-align: right;
+}
+
+/* Presets. */
+.presets {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	gap: 6px;
+}
+.presets button {
+	height: 28px;
+	padding: 0;
+	border: 1px solid var(--border);
+
+	background: transparent;
+	border-radius: 14px;
+	color: var(--text);
+
+	font: inherit;
+	font-size: 12px;
+
+	cursor: pointer;
+}
+.presets button:hover {
+	background: var(--surface);
+}
+.presets button.active {
+	border-color: transparent;
+
+	background: var(--fill-color);
+	color: var(--background);
+
+	font-weight: 600;
+}
+
+footer {
+	padding-top: 10px;
+	border-top: 1px solid var(--border);
+
+	color: var(--muted);
+
+	font-size: 11px;
+	text-align: center;
+}
+kbd {
+	padding: 0 4px;
+	border: 1px solid var(--border);
+
+	background: var(--surface);
+	border-radius: 4px;
+
+	font: inherit;
+	font-size: 10px;
+}
+
+/* Pages where the audio can not be controlled. */
+:disabled {
+	cursor: default !important;
+	opacity: 0.4;
+}
+.unavailable #speaker,
+.unavailable #status {
+	opacity: 0.4;
+}
+.unavailable #domain {
+	color: var(--muted);
+
+	font-weight: normal;
 }
