@@ -1,10 +1,8 @@
 # Tab Volume
 
-Tab volume allows you to control volume levels per tab in in the browser. The volume levels are mapped exponentially this means 50 is a gain of 0.25, 100 is a gain of 1, and 200 is a gain of 4. It remembers previously selected volume levels for each domain and use those when activating the pop-up again.
+Tab volume allows you to control volume levels per tab in in the browser. The volume levels are mapped exponentially this means 50 is a gain of 0.25, 100 is a gain of 1, and 200 is a gain of 4. It remembers the selected volume level for each domain, also after closing the tab or browser, and applies it automatically when the site is opened again. The volume of a site other than 100 is shown on the extension icon. It can be changed by scrolling in the pop-up, or with the keyboard shortcuts `Alt+Shift+Up` and `Alt+Shift+Down`, these can be changed at `chrome://extensions/shortcuts`.
 
-The extension works by using the capture tab functionality. It records and returns the audio of the tab whilst passing it through a gain filter that is controlled by the pop-up.
-
-Due to security limitations placed upon the tab capture function the extension will run as soon as the button for it is clicked as the active tab permission needs to be invoked.
+The extension works by routing the audio and video elements of the page through a gain filter that is controlled by the pop-up. Media loaded from another domain without CORS can not be routed, those keep their default volume. Until the browser allows the page to play audio, usually after the first click or key press on the page, the default volume is used.
 
 ## Screenshots
 
@@ -18,7 +16,7 @@ Due to security limitations placed upon the tab capture function the extension w
 
 ## Compatibility
 
-The add-on requires the [tabCapture API](https://developer.chrome.com/extensions/tabCapture) and therefore only works on Google Chrome for now.
+The add-on uses Manifest V3 and works on Chromium based browsers such as Google Chrome and Microsoft Edge.
 
 ## Install
 

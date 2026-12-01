@@ -20,31 +20,37 @@ document.addEventListener('DOMContentLoaded', function() {
 					input[j].value = this.value;
 				}
 				
-				// Set volume level of tab.
-				platform.runtime.sendMessage({ id: tabs[0].id, volume: this.value });
-				// Store value level.
+				// Store value level, the content script applies it to the page.
 				let items = {};
 				items[domain] = this.value;
 				platform.storage.sync.set(items);
 			});
 		}
+		// Scrolling anywhere in the popup changes the volume in steps of 5.
+		document.addEventListener('wheel', function(event) {
+			event.preventDefault();
+			let volume = Number(input[0].value) + (event.deltaY < 0 ? 5 : -5);
+			volume = Math.min(200, Math.max(0, volume));
+			for (let j = 0; j < input.length; j++) {
+				input[j].value = volume;
+			}
+			let items = {};
+			items[domain] = String(volume);
+			platform.storage.sync.set(items);
+		}, { passive: false });
 		// Add button click event.
 		document.getElementById('stop').addEventListener('click', function() {
-			// Set volume to default 100 to disable the system.
-			platform.runtime.sendMessage( {id: tabs[0].id, volume: 100 });
+			// Forget the stored volume so the site returns to the default of 100.
+			platform.storage.sync.remove(domain);
 			// Exit the window.
 			window.close();
 		});
 		
 		// Get volume level from storage.
 		platform.storage.sync.get(domain, function(items) {
-			// Apply volume level.
-			let volume = items[domain];
-			if (volume) {
-				platform.runtime.sendMessage({ id: tabs[0].id, volume: volume });
-			}
 			// If no volume level given set default of 100.
-			else {
+			let volume = items[domain];
+			if (!volume) {
 				volume = 100;
 			}
 			
