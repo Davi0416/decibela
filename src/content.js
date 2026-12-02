@@ -96,6 +96,8 @@ function applyAll() {
 function setVolume(volume) {
 	gain = volume === undefined ? 1 : Math.pow(volume / 100, 2);
 	applyAll();
+	// Pass the gain to page.js for sound made with the Web Audio API.
+	document.dispatchEvent(new CustomEvent('decibela-gain', { detail: gain }));
 	// Let the background show the volume on the icon of this tab.
 	if (window === window.top) {
 		platform.runtime.sendMessage({ type: 'badge', volume: volume === undefined ? 100 : volume });
