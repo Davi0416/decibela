@@ -9,12 +9,14 @@ document.addEventListener('DOMContentLoaded', function() {
 		let number = document.getElementById('number');
 		let range = document.getElementById('range');
 		let presets = document.querySelectorAll('[data-volume]');
+		// Highest volume, 100 on pages playing media that can only be lowered.
+		let max = 200;
 
 		// Apply volume to interface.
 		function show(volume) {
 			number.value = volume;
 			range.value = volume;
-			root.style.setProperty('--position', volume / 200);
+			root.style.setProperty('--position', volume / max);
 			root.dataset.level = volume == 0 ? 'mute' : volume < 100 ? 'low' : volume == 100 ? 'default' : 'boost';
 			document.getElementById('status').textContent = volume == 0 ? 'Mudo' : volume < 100 ? 'Reduzido' : volume == 100 ? 'Normal' : 'Amplificado';
 			presets.forEach(function(preset) {
@@ -46,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 		// Apply volume to interface and page, the background stores it.
 		function set(volume) {
-			volume = Math.round(Math.min(200, Math.max(0, volume)));
+			volume = Math.round(Math.min(max, Math.max(0, volume)));
 			show(volume);
 			platform.runtime.sendMessage({ type: 'set', domain: domain, tabId: tab.id, volume: volume });
 		}
@@ -76,6 +78,20 @@ document.addEventListener('DOMContentLoaded', function() {
 		}, { passive: false });
 
 		// Get volume level from the background, which knows changes not stored yet.
-		platform.runtime.sendMessage({ type: 'get', domain: domain }, show);
+		platform.runtime.sendMessage({ type: 'get', domain: domain, tabId: tab.id }, function(response) {
+			if (response.max < 200) {
+				max = response.max;
+				range.max = max;
+				number.max = max;
+				let scale = document.querySelector('.scale').children;
+				scale[1].textContent = max / 2;
+				scale[2].textContent = max;
+				presets.forEach(function(preset) {
+					preset.disabled = preset.dataset.volume > max;
+				});
+				document.getElementById('limit').hidden = false;
+			}
+			show(Math.min(response.volume, max));
+		});
 	});
 });

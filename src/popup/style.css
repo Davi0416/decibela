@@ -239,6 +239,17 @@ header {
 	font-weight: 600;
 }
 
+#limit {
+	padding: 8px 10px;
+	margin: 0;
+
+	background: var(--surface);
+	border-radius: 8px;
+	color: var(--muted);
+
+	font-size: 12px;
+}
+
 footer {
 	padding-top: 10px;
 	border-top: 1px solid var(--border);

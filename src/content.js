@@ -16,6 +16,8 @@ let gain = 1;
 let audioContext;
 // Gain filter per media element that has been routed through the audio context.
 const gainFilters = new WeakMap();
+// Original volume per media element whose own volume has been lowered.
+const ownVolumes = new WeakMap();
 
 // Cross-origin media without CORS outputs silence through the audio context, so only route media that is safe.
 function canRoute(media) {
@@ -29,14 +31,41 @@ function canRoute(media) {
 	return url.protocol === 'blob:' || url.protocol === 'data:' || url.origin === location.origin;
 }
 
+// Scale the element's own volume, which can only lower it. Restores the original volume at a value of 1.
+function setOwnVolume(media, value) {
+	if (!ownVolumes.has(media)) {
+		if (value === 1) {
+			return;
+		}
+		ownVolumes.set(media, media.volume);
+	}
+	media.volume = ownVolumes.get(media) * value;
+	if (value === 1) {
+		ownVolumes.delete(media);
+	}
+}
+
+// Whether audible media is playing that can only be lowered, which limits the volume to 100.
+function isLimited() {
+	return Array.from(document.querySelectorAll('audio, video')).some(function(media) {
+		return !media.muted && (media.currentSrc || media.srcObject) && !canRoute(media);
+	});
+}
+
 function apply(media) {
 	let gainFilter = gainFilters.get(media);
 	if (gainFilter) {
 		gainFilter.gain.value = gain;
 		return;
 	}
+	// Media that can not be routed, such as calls in Google Meet, can only be lowered with its own volume.
+	if (!canRoute(media)) {
+		setOwnVolume(media, Math.min(gain, 1));
+		return;
+	}
+	setOwnVolume(media, 1);
 	// Leave media untouched until the volume differs from the default.
-	if (gain === 1 || !canRoute(media)) {
+	if (gain === 1) {
 		return;
 	}
 	if (!audioContext) {
@@ -88,9 +117,13 @@ window.addEventListener('pointerdown', resume, true);
 window.addEventListener('keydown', resume, true);
 
 // Changes from the popup and shortcuts arrive right away, before they are stored.
-platform.runtime.onMessage.addListener(function(request) {
+platform.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 	if (request.volume !== undefined) {
 		setVolume(request.volume);
+	}
+	// Only frames that are limited answer, the first answer reaches the sender.
+	else if (request.type === 'limited' && isLimited()) {
+		sendResponse(true);
 	}
 });
 

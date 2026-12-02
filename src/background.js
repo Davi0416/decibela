@@ -14,6 +14,16 @@ function getVolume(domain, callback) {
 	});
 }
 
+// Highest volume for the tab, 100 when it plays media that can only be lowered, such as calls in Google Meet.
+function getMax(tabId, callback) {
+	platform.tabs.sendMessage(tabId, { type: 'limited' }).then(function(limited) {
+		callback(limited === true ? 100 : 200);
+	}, function() {
+		// No frame answered, so none is limited.
+		callback(200);
+	});
+}
+
 // Apply the volume to the tab right away, but only store it once changes settle, since storage.sync allows few writes per minute.
 function setVolume(domain, tabId, volume) {
 	platform.tabs.sendMessage(tabId, { volume: volume }).catch(function() {});
@@ -44,7 +54,11 @@ platform.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 		platform.action.setBadgeText({ tabId: sender.tab.id, text: volume === 100 ? '' : String(volume) });
 	}
 	else if (request.type === 'get') {
-		getVolume(request.domain, sendResponse);
+		getVolume(request.domain, function(volume) {
+			getMax(request.tabId, function(max) {
+				sendResponse({ volume: volume, max: max });
+			});
+		});
 		return true;
 	}
 	else if (request.type === 'set') {
@@ -61,7 +75,9 @@ platform.commands.onCommand.addListener(function(command, tab) {
 	let domain = new URL(tab.url).hostname.replace(/^www\./i, '');
 
 	getVolume(domain, function(volume) {
-		volume += command === 'volume-up' ? 5 : -5;
-		setVolume(domain, tab.id, Math.min(200, Math.max(0, volume)));
+		getMax(tab.id, function(max) {
+			volume = Math.min(volume, max) + (command === 'volume-up' ? 5 : -5);
+			setVolume(domain, tab.id, Math.min(max, Math.max(0, volume)));
+		});
 	});
 });
