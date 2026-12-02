@@ -28,17 +28,27 @@ Alguns áudios não podem passar por esse filtro, como as chamadas do Google Mee
 
 ## Compatibilidade
 
-Usa o Manifest V3 e funciona em navegadores baseados no Chromium, como Google Chrome e Microsoft Edge.
+Usa o Manifest V3 e funciona em navegadores baseados no Chromium, como Google Chrome, Microsoft Edge e Brave.
 
-## Instalar pelo código
+## Instalar
 
-1. Clone o repositório:
-   ```
-   git clone https://github.com/Davi0416/decibela.git
-   ```
-2. No Chrome, abra `chrome://extensions`.
-3. Ligue o **Modo do desenvolvedor** no canto superior direito.
-4. Clique em **Carregar sem compactação** e escolha a pasta `src`.
+1. **[Baixe o `decibela.zip`](https://github.com/Davi0416/decibela/releases/latest/download/decibela.zip)**.
+2. Abra a página de extensões do navegador, `chrome://extensions` (no Edge, `edge://extensions`; no Brave, `brave://extensions`), e ligue o **Modo do desenvolvedor**.
+3. Arraste o `decibela.zip` para cima da página.
+
+Pronto. Depois de instalado, o `.zip` pode ser apagado. O navegador pode mostrar um aviso sobre extensões no modo do desenvolvedor ao abrir, é só fechar.
+
+Se arrastar o `.zip` não funcionar no seu navegador, extraia o `.zip` numa pasta que você não vá apagar, como `Documentos\Decibela`, clique em **Carregar sem compactação** e escolha essa pasta. Nesse caso a pasta precisa continuar lá.
+
+Para atualizar, remova a versão antiga e instale a nova do mesmo jeito. Os volumes salvos se perdem ao remover.
+
+### Pelo código
+
+```
+git clone https://github.com/Davi0416/decibela.git
+```
+
+Na página de extensões, com o modo do desenvolvedor ligado, clique em **Carregar sem compactação** e escolha a pasta `src`.
 
 ## Privacidade
 
