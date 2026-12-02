@@ -64,7 +64,26 @@ platform.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 	else if (request.type === 'set') {
 		setVolume(request.domain, request.tabId, request.volume);
 	}
+	else if (request.type === 'step' && sender.tab) {
+		step(request.domain, sender.tab.id, request.delta);
+	}
 });
+
+// Change the volume by a step, queued so quick steps each start from the previous one.
+let steps = Promise.resolve();
+function step(domain, tabId, delta) {
+	steps = steps.then(function() {
+		return new Promise(function(resolve) {
+			getVolume(domain, function(volume) {
+				getMax(tabId, function(max) {
+					volume = Math.min(volume, max) + delta;
+					setVolume(domain, tabId, Math.min(max, Math.max(0, volume)));
+					resolve();
+				});
+			});
+		});
+	});
+}
 
 // Keyboard shortcuts change the volume of the current site in steps of 5.
 platform.commands.onCommand.addListener(function(command, tab) {
@@ -74,10 +93,5 @@ platform.commands.onCommand.addListener(function(command, tab) {
 	// Get domain, same as the content script.
 	let domain = new URL(tab.url).hostname.replace(/^www\./i, '');
 
-	getVolume(domain, function(volume) {
-		getMax(tab.id, function(max) {
-			volume = Math.min(volume, max) + (command === 'volume-up' ? 5 : -5);
-			setVolume(domain, tab.id, Math.min(max, Math.max(0, volume)));
-		});
-	});
+	step(domain, tab.id, command === 'volume-up' ? 5 : -5);
 });

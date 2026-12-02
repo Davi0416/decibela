@@ -149,6 +149,35 @@ function resume() {
 window.addEventListener('pointerdown', resume, true);
 window.addEventListener('keydown', resume, true);
 
+// Alt+Shift+scroll on the page changes the volume of the site in steps of 5.
+function onWheel(event) {
+	if (!event.altKey || !event.shiftKey) {
+		return;
+	}
+	// Prevent scrolling. With Shift held the browser may turn the scroll horizontal.
+	event.preventDefault();
+	let delta = event.deltaY || event.deltaX;
+	platform.runtime.sendMessage({ type: 'step', domain: domain, delta: delta < 0 ? 5 : -5 });
+}
+// The wheel listener only exists while both keys are held, since a listener that can cancel scrolling slows down scrolling.
+let wheelListening = false;
+function listenWheel(event) {
+	let held = Boolean(event.altKey && event.shiftKey);
+	if (held === wheelListening) {
+		return;
+	}
+	wheelListening = held;
+	if (held) {
+		window.addEventListener('wheel', onWheel, { capture: true, passive: false });
+	}
+	else {
+		window.removeEventListener('wheel', onWheel, { capture: true });
+	}
+}
+window.addEventListener('keydown', listenWheel, true);
+window.addEventListener('keyup', listenWheel, true);
+window.addEventListener('blur', listenWheel);
+
 // Changes from the popup and shortcuts arrive right away, before they are stored.
 platform.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 	if (request.volume !== undefined) {
