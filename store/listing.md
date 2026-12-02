@@ -68,4 +68,4 @@ Envie `dist/decibela-2.0.0.zip`.
 
 **URL da política de privacidade:**
 
-> https://github.com/Davi0416/decibela/blob/master/PRIVACY.md
+> https://github.com/Davi0416/decibela/blob/main/PRIVACY.md
