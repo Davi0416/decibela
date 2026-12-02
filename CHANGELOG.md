@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.0 (2026-12-01)
+Renamed to Decibela.
+### Added
+- Stored volume is applied automatically when a site is opened, without clicking the extension.
+- Volume shown on the extension icon.
+- Change the volume by scrolling in the pop-up, with `Alt+Shift+Up/Down`, or by scrolling on the page while holding `Alt+Shift`.
+- Presets, reset button and light and dark theme in the redesigned pop-up.
+- Calls in Google Meet and other media that can only be lowered are supported, limited to 100.
+### Changed
+- Migrated to Manifest V3, Chrome and Edge no longer load Manifest V2 extensions.
+- Audio is controlled per page instead of capturing the tab, so the pop-up does not need to be opened.
+- New icon, interface in Portuguese.
+
 ## 1.1.0 (2018-09-29)
 ### Added
 - Preemptively added support for `browser` namespace for when other browsers implement the tabCapture API.

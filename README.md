@@ -1,39 +1,51 @@
-# Tab Volume
+# Decibela
 
-Tab volume allows you to control volume levels per tab in in the browser. The volume levels are mapped exponentially this means 50 is a gain of 0.25, 100 is a gain of 1, and 200 is a gain of 4. It remembers the selected volume level for each domain, also after closing the tab or browser, and applies it automatically when the site is opened again. The volume of a site other than 100 is shown on the extension icon. It can be changed by scrolling in the pop-up, by scrolling on the page while holding `Alt+Shift`, or with the keyboard shortcuts `Alt+Shift+Up` and `Alt+Shift+Down`, these can be changed at `chrome://extensions/shortcuts`.
-
-The extension works by routing the audio and video elements of the page through a gain filter that is controlled by the pop-up. Media that can not be routed, such as calls in Google Meet or media loaded from another domain without CORS, can only be lowered with its own volume, so on those pages the volume is limited to 100. Until the browser allows the page to play audio, usually after the first click or key press on the page, the default volume is used.
-
-## Screenshots
+O volume certo para cada site. O Decibela lembra o volume de cada site, mesmo depois de fechar a aba ou o navegador, e aplica sozinho quando o site é aberto de novo. Vai do mudo a 200%.
 
 <div align="center">
 
-  [![Screenshot Chrome Bandcamp](screenshots/chrome-bandcamp.png)](https://toe-music.bandcamp.com/album/the-book-about-my-idle-plot-on-a-vague-anxiety)
-  
-  [![Screenshot Chrome YouTube](screenshots/chrome-youtube.png)](https://youtu.be/FGBhQbmPwH8)
-  
+![O volume certo para cada site](store/screenshot-1.png)
+
+![Do mudo a 200%](store/screenshot-2.png)
+
+![Funciona até em chamadas](store/screenshot-3.png)
+
 </div>
 
-## Compatibility
+## Como usar
 
-The add-on uses Manifest V3 and works on Chromium based browsers such as Google Chrome and Microsoft Edge.
+- **Popup:** slider, botões rápidos (Mudo, 50, 100, 150, 200) ou rolando o mouse em cima dele.
+- **Na página:** `Alt+Shift` + rolar o mouse.
+- **Teclado:** `Alt+Shift+↑` e `Alt+Shift+↓`. Dá para trocar em `chrome://extensions/shortcuts`.
 
-## Install
+O volume de cada aba aparece no ícone da extensão quando não está em 100.
 
-Clone the repository to the a directory on your local drive.
+## Como funciona
 
-```
-git clone git@github.com:RedKenrok/Browser-TabVolume.git
-```
+Os níveis de volume são exponenciais: 50 é um ganho de 0,25, 100 é um ganho de 1 e 200 é um ganho de 4. A extensão passa os players de áudio e vídeo da página por um filtro de ganho.
 
-Then install the add-on to your browser.
+Alguns áudios não podem passar por esse filtro, como as chamadas do Google Meet ou áudio carregado de outro domínio sem CORS. Esses só podem ser abaixados pelo volume do próprio player, então nesses sites o limite é 100%, e o popup avisa. Até o navegador permitir que a página toque áudio, normalmente depois do primeiro clique ou tecla na página, o volume fica no normal.
 
-On Google Chrome:
-1. Go to `chrome://extensions` using the URL bar.
-2. In the top right enable `Developer mode`.
-3. Click on `Load unpacked`, navigate to the location of the repository.
-4. Select the `src` directory and click on `ok`.
+## Compatibilidade
 
-## License
+Usa o Manifest V3 e funciona em navegadores baseados no Chromium, como Google Chrome e Microsoft Edge.
 
-[ISC license](https://github.com/RedKenrok/Browser-TabVolume/blob/master/LICENSE)
+## Instalar pelo código
+
+1. Clone o repositório:
+   ```
+   git clone https://github.com/Davi0416/decibela.git
+   ```
+2. No Chrome, abra `chrome://extensions`.
+3. Ligue o **Modo do desenvolvedor** no canto superior direito.
+4. Clique em **Carregar sem compactação** e escolha a pasta `src`.
+
+## Privacidade
+
+O Decibela não coleta, não envia e não vende nenhum dado. Veja a [política de privacidade](PRIVACY.md).
+
+## Créditos e licença
+
+Baseado no [Tab Volume](https://github.com/RedKenrok/Browser-TabVolume), de Ron Dekker. O ícone de alto-falante é baseado no [Material Icons](https://github.com/google/material-design-icons), do Google, sob a licença Apache 2.0.
+
+[Licença ISC](LICENSE)

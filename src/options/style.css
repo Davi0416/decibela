@@ -70,6 +70,11 @@ footer {
 
 	text-align: right;
 }
+footer {
+	color: var(--muted);
+
+	font-size: 12px;
+}
 footer a {
 	color: var(--muted);
 
