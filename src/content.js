@@ -107,6 +107,39 @@ document.addEventListener('play', function(event) {
 	apply(event.target);
 }, true);
 
+// Apply to media as it is added to the page, some sites such as Google Meet start playing it before adding it.
+new MutationObserver(function(records) {
+	if (gain === 1) {
+		return;
+	}
+	records.forEach(function(record) {
+		record.addedNodes.forEach(function(node) {
+			if (node.nodeType !== Node.ELEMENT_NODE) {
+				return;
+			}
+			if (node.matches('audio, video')) {
+				apply(node);
+			}
+			else if (node.firstElementChild) {
+				node.querySelectorAll('audio, video').forEach(apply);
+			}
+		});
+	});
+}).observe(document, { childList: true, subtree: true });
+
+// When the site changes the volume of media lowered with its own volume, lower the new volume instead.
+document.addEventListener('volumechange', function(event) {
+	let media = event.target;
+	if (!ownVolumes.has(media)) {
+		return;
+	}
+	let value = Math.min(gain, 1);
+	if (Math.abs(media.volume - ownVolumes.get(media) * value) > 0.001) {
+		ownVolumes.set(media, media.volume);
+		media.volume = media.volume * value;
+	}
+}, true);
+
 // Browsers only let an audio context start after the user interacts with the page.
 function resume() {
 	if (audioContext && audioContext.state === 'suspended') {
