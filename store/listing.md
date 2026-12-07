@@ -4,7 +4,7 @@ Textos para copiar no painel de desenvolvedor da Chrome Web Store, em cada aba i
 
 ## Aba "Pacote"
 
-Envie `dist/decibela-2.0.0.zip`.
+Envie `dist/decibela-2.1.0.zip`.
 
 ## Aba "Detalhes da página"
 

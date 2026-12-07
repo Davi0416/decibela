@@ -22,7 +22,7 @@ O volume de cada aba aparece no ícone da extensão quando não está em 100.
 
 ## Como funciona
 
-Os níveis de volume são exponenciais: 50 é um ganho de 0,25, 100 é um ganho de 1 e 200 é um ganho de 4. A extensão passa os players de áudio e vídeo da página por um filtro de ganho.
+Os níveis de volume são exponenciais: 50 é um ganho de 0,25, 100 é um ganho de 1 e 200 é um ganho de 4. A extensão passa os players de áudio e vídeo da página, e o som feito com a Web Audio API, por um filtro de ganho.
 
 Alguns áudios não podem passar por esse filtro, como as chamadas do Google Meet ou áudio carregado de outro domínio sem CORS. Esses só podem ser abaixados pelo volume do próprio player, então nesses sites o limite é 100%, e o popup avisa. Até o navegador permitir que a página toque áudio, normalmente depois do primeiro clique ou tecla na página, o volume fica no normal.
 
