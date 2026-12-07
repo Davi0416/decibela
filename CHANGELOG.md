@@ -4,6 +4,8 @@
 ### Added
 - Sound made with the Web Audio API is controlled, such as in Duolingo and current Google Meet calls.
 - Media played without being added to the page is controlled, such as voice messages in WhatsApp Web.
+### Changed
+- The extension ID is fixed, so updating over an installed version keeps the stored volumes.
 
 ## 2.0.0 (2026-12-01)
 Renamed to Decibela.

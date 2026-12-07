@@ -40,7 +40,7 @@ Pronto. Depois de instalado, o `.zip` pode ser apagado. O navegador pode mostrar
 
 Se arrastar o `.zip` não funcionar no seu navegador, extraia o `.zip` numa pasta que você não vá apagar, como `Documentos\Decibela`, clique em **Carregar sem compactação** e escolha essa pasta. Nesse caso a pasta precisa continuar lá.
 
-Para atualizar, remova a versão antiga e instale a nova do mesmo jeito. Os volumes salvos se perdem ao remover.
+Para atualizar, arraste o `decibela.zip` novo para a página de extensões, sem remover a versão antiga. Os volumes salvos continuam. Remover a extensão apaga os volumes salvos.
 
 ### Pelo código
 
