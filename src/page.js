@@ -36,6 +36,18 @@
 		return disconnect.apply(this, reroute(Array.from(arguments)));
 	};
 
+	// Media that is never added to the page, such as new Audio() in WhatsApp, sends no events the content script
+	// can hear, so hand it over once when it plays. Event targets reach the content script, other objects do not.
+	const play = HTMLMediaElement.prototype.play;
+	const handedOver = new WeakSet();
+	HTMLMediaElement.prototype.play = function() {
+		if (!this.isConnected && !handedOver.has(this)) {
+			handedOver.add(this);
+			document.dispatchEvent(new MouseEvent('decibela-media', { relatedTarget: this }));
+		}
+		return play.apply(this, arguments);
+	};
+
 	document.addEventListener('decibela-gain', function(event) {
 		gain = event.detail;
 		references.forEach(function(reference) {

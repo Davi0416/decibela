@@ -45,9 +45,25 @@ function setOwnVolume(media, value) {
 	}
 }
 
+// Media that plays without being added to the page, handed over by page.js.
+let looseMedia = [];
+function getMedia() {
+	looseMedia = looseMedia.filter(function(reference) {
+		return reference.deref();
+	});
+	let media = Array.from(document.querySelectorAll('audio, video'));
+	looseMedia.forEach(function(reference) {
+		let element = reference.deref();
+		if (!element.isConnected) {
+			media.push(element);
+		}
+	});
+	return media;
+}
+
 // Whether audible media is playing that can only be lowered, which limits the volume to 100.
 function isLimited() {
-	return Array.from(document.querySelectorAll('audio, video')).some(function(media) {
+	return getMedia().some(function(media) {
 		return !media.muted && (media.currentSrc || media.srcObject) && !canRoute(media);
 	});
 }
@@ -89,7 +105,7 @@ function apply(media) {
 }
 
 function applyAll() {
-	document.querySelectorAll('audio, video').forEach(apply);
+	getMedia().forEach(apply);
 }
 
 // Map the volume from 0-100 to 0-1 and scale it exponentially.
@@ -105,9 +121,10 @@ function setVolume(volume) {
 }
 
 // Apply to media as it starts playing.
-document.addEventListener('play', function(event) {
+function onPlay(event) {
 	apply(event.target);
-}, true);
+}
+document.addEventListener('play', onPlay, true);
 
 // Apply to media as it is added to the page, some sites such as Google Meet start playing it before adding it.
 new MutationObserver(function(records) {
@@ -130,7 +147,7 @@ new MutationObserver(function(records) {
 }).observe(document, { childList: true, subtree: true });
 
 // When the site changes the volume of media lowered with its own volume, lower the new volume instead.
-document.addEventListener('volumechange', function(event) {
+function onVolumeChange(event) {
 	let media = event.target;
 	if (!ownVolumes.has(media)) {
 		return;
@@ -140,7 +157,16 @@ document.addEventListener('volumechange', function(event) {
 		ownVolumes.set(media, media.volume);
 		media.volume = media.volume * value;
 	}
-}, true);
+}
+document.addEventListener('volumechange', onVolumeChange, true);
+
+// Media not on the page only sends events to itself, so listen on it directly. Its source is known once it plays.
+document.addEventListener('decibela-media', function(event) {
+	let media = event.relatedTarget;
+	looseMedia.push(new WeakRef(media));
+	media.addEventListener('play', onPlay);
+	media.addEventListener('volumechange', onVolumeChange);
+});
 
 // Browsers only let an audio context start after the user interacts with the page.
 function resume() {
